@@ -234,7 +234,7 @@ class OrderStatus(Resource):
         )
         if not updated_order:
             return {'message': 'Order not found'}, 404
-        return updated_order
+        return convert_to_json(updated_order)
 
 
 @ns_customers.route('/')

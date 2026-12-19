@@ -10,7 +10,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Install Podman (Official)
       run: |
@@ -18,14 +18,16 @@ jobs:
         sudo apt-get install -y podman
   
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v5
       with:
-        python-version: '3.8'
+        python-version: '3.11'
 
-    - name: Create and activate virtual environment
-      run: |
-        python3 -m venv venv --without-pip
-        source venv/bin/activate
+    - name: Install test dependencies
+      run: python -m pip install -r backend/requirements-test.txt
+
+    - name: Run isolated API tests
+      working-directory: backend
+      run: python -m unittest discover -s tests -v
 
     - name: Build and run with Podman Compose
       run: |
@@ -35,9 +37,6 @@ jobs:
         podman tag localhost/orda_v10_backend:latest ${{ secrets.DOCKER_USERNAME }}/orda_v10_backend:${{ secrets.DEVELOPMENT }}
         
         
-    - name: Run tests (optional)
-      run: |
-        echo "Run tests here"
 
     - name: Deploy (if needed)
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
