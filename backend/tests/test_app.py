@@ -110,7 +110,10 @@ class OrdaSysTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         response_data = json.loads(response.data.decode('utf-8'))
         self.assertEqual(response_data['status'], 'Delivered')
-        self.assertEqual(self.db.orders.find_one({'order_id': '1'})['status'], 'Delivered')
+        persisted = self.db.orders.find_one({'order_id': '1'})
+        self.assertEqual(persisted['status'], 'Delivered')
+        self.assertEqual(response_data['_id'], str(persisted['_id']))
+        self.assertEqual(response_data['order_id'], persisted['order_id'])
 
 
 if __name__ == '__main__':
